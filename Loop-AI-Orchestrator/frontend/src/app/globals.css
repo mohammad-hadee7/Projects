@@ -1,0 +1,195 @@
+:root {
+  /* Colors */
+  --surface: #131313;
+  --surface-dim: #131313;
+  --surface-bright: #393939;
+  --surface-container-lowest: #0e0e0e;
+  --surface-container-low: #1c1b1b;
+  --surface-container: #20201f;
+  --surface-container-high: #2a2a2a;
+  --surface-container-highest: #353535;
+  --on-surface: #e5e2e1;
+  --on-surface-variant: #c5c9ac;
+  --inverse-surface: #e5e2e1;
+  --inverse-on-surface: #313030;
+  --outline: #8f9378;
+  --outline-variant: #454932;
+  --surface-tint: #b3d400;
+  --primary: #ffffff;
+  --on-primary: #2b3400;
+  --primary-container: #ccf200;
+  --on-primary-container: #5a6c00;
+  --inverse-primary: #546500;
+  --secondary: #dcb8ff;
+  --on-secondary: #480081;
+  --secondary-container: #7701d0;
+  --on-secondary-container: #dcb7ff;
+  --tertiary: #ffffff;
+  --on-tertiary: #65002e;
+  --tertiary-container: #ffd9e1;
+  --on-tertiary-container: #c60061;
+  --error: #ffb4ab;
+  --on-error: #690005;
+  --error-container: #93000a;
+  --on-error-container: #ffdad6;
+  --primary-fixed: #ccf200;
+  --primary-fixed-dim: #b3d400;
+  --on-primary-fixed: #181e00;
+  --on-primary-fixed-variant: #3f4c00;
+  --secondary-fixed: #efdbff;
+  --secondary-fixed-dim: #dcb8ff;
+  --on-secondary-fixed: #2c0051;
+  --on-secondary-fixed-variant: #6700b5;
+  --tertiary-fixed: #ffd9e1;
+  --tertiary-fixed-dim: #ffb1c4;
+  --on-tertiary-fixed: #3f001a;
+  --on-tertiary-fixed-variant: #8f0044;
+  --background: #131313;
+  --on-background: #e5e2e1;
+  --surface-variant: #353535;
+
+  /* Spacing */
+  --spacing-base: 8px;
+  --spacing-stack-xs: 4px;
+  --spacing-stack-sm: 12px;
+  --spacing-stack-md: 24px;
+  --spacing-stack-lg: 48px;
+  --spacing-gutter: 20px;
+
+  /* Radius */
+  --radius-sm: 0.5rem;
+  --radius-md: 1rem;
+  --radius-lg: 1.5rem;
+  --radius-xl: 2rem;
+  --radius-full: 9999px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: var(--background);
+  color: var(--on-background);
+  font-family: var(--font-body), sans-serif;
+  line-height: 1.6;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-display), sans-serif;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+h1 {
+  font-size: 64px;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+h2 {
+  font-size: 40px;
+}
+
+h3 {
+  font-size: 32px;
+}
+
+.mono {
+  font-family: var(--font-mono), monospace;
+}
+
+/* Utilities */
+.neo-border {
+  border: 2px solid #000000;
+}
+
+.neo-shadow-lime {
+  box-shadow: 4px 4px 0px 0px var(--primary-container);
+  transition: all 0.2s ease-in-out;
+}
+
+.neo-shadow-lime:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0px 0px var(--primary-container);
+}
+
+.neo-shadow-lime:active {
+  transform: translate(2px, 2px);
+  box-shadow: 0px 0px 0px 0px var(--primary-container);
+}
+
+.neo-shadow-purple {
+  box-shadow: 4px 4px 0px 0px var(--secondary-container);
+  transition: all 0.2s ease-in-out;
+}
+
+.neo-shadow-purple:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0px 0px var(--secondary-container);
+}
+
+.neo-shadow-purple:active {
+  transform: translate(2px, 2px);
+  box-shadow: 0px 0px 0px 0px var(--secondary-container);
+}
+
+/* Base Components */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 24px;
+  border-radius: var(--radius-full);
+  font-family: var(--font-display);
+  font-weight: 700;
+  cursor: pointer;
+  border: 2px solid #000;
+}
+
+.btn-primary {
+  background-color: var(--primary-container);
+  color: #000;
+  box-shadow: 4px 4px 0px 0px #000;
+}
+
+.btn-primary:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0px 0px #000;
+}
+
+.btn-primary:active {
+  transform: translate(2px, 2px);
+  box-shadow: 0px 0px 0px 0px #000;
+}
+
+.btn-secondary {
+  background-color: transparent;
+  color: var(--secondary-container);
+  border-color: var(--secondary-container);
+  box-shadow: 4px 4px 0px 0px var(--secondary-container);
+}
+
+.card {
+  background-color: var(--surface-container);
+  border-radius: var(--radius-md);
+  padding: var(--spacing-stack-md);
+  border: 2px solid #000;
+}
+
+.input {
+  background-color: var(--surface-container-low);
+  border: 2px solid #000;
+  border-radius: var(--radius-sm);
+  padding: 12px 16px;
+  color: var(--on-surface);
+  font-family: var(--font-body);
+}
+
+.input:focus {
+  outline: none;
+  border-color: var(--primary-container);
+  box-shadow: 4px 4px 0px 0px var(--primary-container);
+}
