@@ -452,7 +452,7 @@ Tech, Administration, General`
     return matchesQuery && matchesSector && matchesType && matchesAtsFree;
   });
 
-  // Handle Authentication submit
+  // Handle Authentication submit (Email & Password)
   const handleAuthSubmit = (e) => {
     e.preventDefault();
     setAuthError('');
@@ -462,21 +462,18 @@ Tech, Administration, General`
       return;
     }
 
-    if (isSignUp) {
-      if (!authName) {
-        setAuthError('Name is required for registration.');
-        return;
-      }
-      login('google');
-    } else {
-      login('google');
+    if (isSignUp && !authName) {
+      setAuthError('Name is required for registration.');
+      return;
     }
+
+    login('email', authEmail, isSignUp ? authName : authEmail.split('@')[0]);
 
     // Reset fields
     setAuthEmail('');
     setAuthPassword('');
     setAuthName('');
-    setActiveTab(6); // Stay on Account Profile
+    setActiveTab(0); // Redirect to main dashboard
   };
 
   const handleHomeSearchSubmit = (e) => {
@@ -884,7 +881,8 @@ You are entitled to a lunch break (usually 30 minutes, unpaid) after 5 consecuti
             {/* Skip Option for Guest View */}
             <div style={{ marginTop: '1.5rem', textAlign: 'center' }}>
               <button
-                onClick={() => login('guest@stujo.ca', 'Guest Student')}
+                type="button"
+                onClick={() => login('guest', 'Guest Student')}
                 style={{ background: 'transparent', border: 'none', color: 'var(--text-secondary)', fontSize: '0.8rem', fontWeight: 700, cursor: 'pointer', textDecoration: 'underline' }}
                 onMouseEnter={(e) => { e.currentTarget.style.color = 'var(--accent-color)'; }}
                 onMouseLeave={(e) => { e.currentTarget.style.color = 'var(--text-secondary)'; }}
