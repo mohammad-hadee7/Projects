@@ -51,7 +51,7 @@ export function AppProvider({ children }) {
     }
   }, []);
 
-  // Sync session with Firebase Auth
+  // Sync session with Firebase Auth (Only update if Firebase user logs in)
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
       if (firebaseUser) {
@@ -86,22 +86,6 @@ export function AppProvider({ children }) {
           };
           saveProfile(profile);
         }
-      } else {
-        // If there's a stored session that is guest, email, or local fallback, preserve it!
-        try {
-          const storedSessionStr = localStorage.getItem('stujo_session');
-          if (storedSessionStr) {
-            const storedSession = JSON.parse(storedSessionStr);
-            if (storedSession && (storedSession.provider === 'guest' || storedSession.provider === 'email' || storedSession.provider === 'google_fallback' || storedSession.email)) {
-              setAuthSession(storedSession);
-              return;
-            }
-          }
-        } catch (e) {
-          console.error("Error parsing stored session", e);
-        }
-        // Only clear if no local non-firebase session exists
-        setAuthSession(null);
       }
     });
 
