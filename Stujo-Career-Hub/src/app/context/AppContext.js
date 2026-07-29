@@ -16,9 +16,24 @@ export function AppProvider({ children }) {
   const [isGeneratingJobs, setIsGeneratingJobs] = useState(false);
   const [errorMsg, setErrorMsg] = useState(null);
 
+  // Helper to persist auth session
+  const saveSession = (session) => {
+    setAuthSession(session);
+    if (session) {
+      localStorage.setItem('stujo_session', JSON.stringify(session));
+    } else {
+      localStorage.removeItem('stujo_session');
+    }
+  };
+
   // Initialize state from localStorage on client side
   useEffect(() => {
     try {
+      const storedSession = localStorage.getItem('stujo_session');
+      if (storedSession) {
+        setAuthSession(JSON.parse(storedSession));
+      }
+
       const storedProfile = localStorage.getItem('stujo_profile');
       if (storedProfile) {
         setUserProfile(JSON.parse(storedProfile));
@@ -40,56 +55,64 @@ export function AppProvider({ children }) {
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
       if (firebaseUser) {
-        setAuthSession({
-          name: firebaseUser.displayName,
+        const firebaseSession = {
+          name: firebaseUser.displayName || firebaseUser.email?.split('@')[0] || "Student User",
           email: firebaseUser.email,
           image: firebaseUser.photoURL,
+          provider: 'firebase',
           location: "Toronto, ON",
           phone: "416-555-0144",
           status: "Actively Looking",
           preferredSectors: ["General"],
           preferredTypes: ["Remote", "Hybrid"],
           minSalary: "$18.00 / hr"
-        });
+        };
+        saveSession(firebaseSession);
         
-        if (!userProfile) {
-          const storedProfile = localStorage.getItem('stujo_profile');
-          if (!storedProfile) {
-            const profile = {
-              name: firebaseUser.displayName,
-              email: firebaseUser.email,
-              education: "High School / College",
-              rawResumeText: "",
-              parsedSkills: "Communication, Teamwork",
-              interestSector: "General",
-              isResumeAnalyzed: false,
-              resumeFeedback: "Upload your resume to calculate your ATS compatibility score and get improvement tips.",
-              matchedSectors: "General",
-              atsScore: 0,
-              strengths: []
-            };
-            saveProfile(profile);
-          }
+        const storedProfile = localStorage.getItem('stujo_profile');
+        if (!storedProfile) {
+          const profile = {
+            name: firebaseUser.displayName || "Student User",
+            email: firebaseUser.email,
+            education: "High School / College",
+            rawResumeText: "",
+            parsedSkills: "Communication, Teamwork",
+            interestSector: "General",
+            isResumeAnalyzed: false,
+            resumeFeedback: "Upload your resume to calculate your ATS compatibility score and get improvement tips.",
+            matchedSectors: "General",
+            atsScore: 0,
+            strengths: []
+          };
+          saveProfile(profile);
         }
       } else {
+        // If there's a stored session that is guest, email, or local fallback, preserve it!
+        try {
+          const storedSessionStr = localStorage.getItem('stujo_session');
+          if (storedSessionStr) {
+            const storedSession = JSON.parse(storedSessionStr);
+            if (storedSession && (storedSession.provider === 'guest' || storedSession.provider === 'email' || storedSession.provider === 'google_fallback' || storedSession.email)) {
+              setAuthSession(storedSession);
+              return;
+            }
+          }
+        } catch (e) {
+          console.error("Error parsing stored session", e);
+        }
+        // Only clear if no local non-firebase session exists
         setAuthSession(null);
       }
     });
 
     return () => unsubscribe();
-  }, [userProfile]);
+  }, []);
 
   // Sync profile to localStorage
   const saveProfile = (profile) => {
     setUserProfile(profile);
     if (profile) {
       localStorage.setItem('stujo_profile', JSON.stringify(profile));
-      
-      // Auto-update or auto-create session from profile details
-      if (!authSession && auth.currentUser) {
-        const newSession = { name: profile.name, email: profile.email || auth.currentUser.email, location: "Calgary, AB", phone: "403-555-0199", status: "Actively Looking", subscriptionPlan: "Free" };
-        setAuthSession(newSession);
-      }
     } else {
       localStorage.removeItem('stujo_profile');
     }
@@ -113,6 +136,7 @@ export function AppProvider({ children }) {
           name: guestName,
           email: "guest@stujo.ca",
           image: null,
+          provider: "guest",
           location: "Toronto, ON",
           phone: "416-555-0144",
           status: "Actively Looking",
@@ -120,7 +144,7 @@ export function AppProvider({ children }) {
           preferredTypes: ["Remote", "Hybrid"],
           minSalary: "$18.00 / hr"
         };
-        setAuthSession(session);
+        saveSession(session);
         if (!userProfile) {
           const profile = {
             name: guestName,
@@ -147,6 +171,7 @@ export function AppProvider({ children }) {
           name: userName,
           email: emailOrName,
           image: null,
+          provider: "email",
           location: "Toronto, ON",
           phone: "416-555-0144",
           status: "Actively Looking",
@@ -154,7 +179,7 @@ export function AppProvider({ children }) {
           preferredTypes: ["Remote", "Hybrid"],
           minSalary: "$18.00 / hr"
         };
-        setAuthSession(session);
+        saveSession(session);
         if (!userProfile) {
           const profile = {
             name: userName,
@@ -185,11 +210,28 @@ export function AppProvider({ children }) {
             name: "Student User",
             email: "student@hadee.ca",
             image: null,
+            provider: "google_fallback",
             location: "Toronto, ON",
             phone: "416-555-0144",
             status: "Actively Looking"
           };
-          setAuthSession(fallbackSession);
+          saveSession(fallbackSession);
+          if (!userProfile) {
+            const profile = {
+              name: "Student User",
+              email: "student@hadee.ca",
+              education: "College / University",
+              rawResumeText: "",
+              parsedSkills: "Communication, Teamwork",
+              interestSector: "General",
+              isResumeAnalyzed: false,
+              resumeFeedback: "Upload your resume to calculate your ATS compatibility score and get improvement tips.",
+              matchedSectors: "General",
+              atsScore: 0,
+              strengths: []
+            };
+            saveProfile(profile);
+          }
         }
       }
     } catch (error) {
@@ -201,13 +243,17 @@ export function AppProvider({ children }) {
   // Sign Out
   const logout = async () => {
     try {
-      await firebaseSignOut(auth);
+      await firebaseSignOut(auth).catch(() => {});
+      saveSession(null);
       saveProfile(null);
       saveJobsList(defaultJobs);
       setErrorMsg(null);
       setActiveTab(0);
     } catch (error) {
       console.error("Firebase Logout Error", error);
+      saveSession(null);
+      saveProfile(null);
+      setActiveTab(0);
     }
   };
 
@@ -371,7 +417,7 @@ export function AppProvider({ children }) {
       jobsList,
       setJobsList: saveJobsList,
       authSession,
-      setAuthSession,
+      setAuthSession: saveSession,
       isAnalyzing,
       isGeneratingJobs,
       errorMsg,

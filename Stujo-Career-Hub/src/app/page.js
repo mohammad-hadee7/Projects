@@ -2552,7 +2552,20 @@ You are entitled to a lunch break (usually 30 minutes, unpaid) after 5 consecuti
                       </button>
                     </div>
 
-                    <p style={{ marginTop: '2rem', textAlign: 'center', fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
+                    {/* Skip Option for Guest View */}
+                    <div style={{ marginTop: '1.5rem', textAlign: 'center' }}>
+                      <button
+                        type="button"
+                        onClick={() => login('guest', 'Guest Student')}
+                        style={{ background: 'transparent', border: 'none', color: 'var(--text-secondary)', fontSize: '0.85rem', fontWeight: 700, cursor: 'pointer', textDecoration: 'underline' }}
+                        onMouseEnter={(e) => { e.currentTarget.style.color = 'var(--accent-color)'; }}
+                        onMouseLeave={(e) => { e.currentTarget.style.color = 'var(--text-secondary)'; }}
+                      >
+                        Skip authentication (Continue as Guest)
+                      </button>
+                    </div>
+
+                    <p style={{ marginTop: '1.5rem', textAlign: 'center', fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
                       {isSignUp ? 'Already have an account?' : "Don't have an account?"}{' '}
                       <strong 
                         style={{ color: 'var(--accent-color)', cursor: 'pointer' }}
